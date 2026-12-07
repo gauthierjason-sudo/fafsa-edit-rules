@@ -51,7 +51,7 @@ public sealed partial class SsnFormatRule : IEditRule
 
     public static bool IsValidFormat(string ssn) => SsnPattern().IsMatch(ssn.Trim());
 
-    // Nine digits, optionally grouped 3-2-4 with hyphens. RegexOptions.None keeps \d to ASCII-only via [0-9].
+    // Nine digits, optionally grouped 3-2-4 with hyphens. [0-9] rather than \d, because \d also matches non-ASCII digits.
     [GeneratedRegex(@"^(?:[0-9]{9}|[0-9]{3}-[0-9]{2}-[0-9]{4})$")]
     private static partial Regex SsnPattern();
 }
