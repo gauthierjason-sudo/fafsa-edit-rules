@@ -45,7 +45,7 @@ public sealed class MaritalStatusRule : IEditRule
 
         var message = spouse is null
             ? "Spouse information is required because the student is married."
-            : $"Spouse {string.Join(", ", missing.Select(m => m.Label))} is required because the student is married.";
+            : $"Spouse details missing: {string.Join(", ", missing.Select(m => m.Label))}. These are required because the student is married.";
         return RuleCheck.Fail(message, [.. missing.Select(m => m.Field)]);
     }
 }

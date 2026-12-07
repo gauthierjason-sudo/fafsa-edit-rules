@@ -33,7 +33,7 @@ public class MaritalStatusRuleTests
         var check = Check("married", CompleteSpouse with { Ssn = " ", LastName = null });
 
         Assert.Equal(RuleOutcome.Failed, check.Outcome);
-        Assert.Equal("Spouse last name, SSN is required because the student is married.", check.Message);
+        Assert.Equal("Spouse details missing: last name, SSN. These are required because the student is married.", check.Message);
         Assert.Equal(["spouseInfo.lastName", "spouseInfo.ssn"], check.Fields);
     }
 
