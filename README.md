@@ -184,4 +184,4 @@ That's it: rules are discovered automatically at startup. See [DECISIONS.md](DEC
 
 ## Time spent
 
-About **1 hour 45 minutes** in total, tracked from first setup to final docs (13:22–15:07 on 7 December 2026). That includes roughly 10 minutes of tooling setup at the start before I settled on .NET.
+About **1 hour 30 minutes** in total, tracked by clock from first setup to final docs (13:22–14:52 on 7 December 2026). That includes roughly 10 minutes of tooling setup at the start before I settled on .NET.
