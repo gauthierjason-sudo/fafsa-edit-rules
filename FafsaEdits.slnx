@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FafsaEdits.Api/FafsaEdits.Api.csproj" />
+    <Project Path="src/FafsaEdits.Core/FafsaEdits.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FafsaEdits.Tests/FafsaEdits.Tests.csproj" />
+  </Folder>
+</Solution>
