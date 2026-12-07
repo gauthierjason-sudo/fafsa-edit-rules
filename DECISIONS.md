@@ -150,4 +150,4 @@ Startup discovers every `IEditRule` in the Core assembly, so no registration cod
 
 ## Time spent and tooling
 
-See [README.md](README.md#time-spent). C# / ASP.NET Core was chosen because it is my strongest stack, so I can explain and extend every line live; the same design (interface per rule, engine, DI discovery, config overrides) maps directly onto Spring Boot (`@Component` rules injected as `List<EditRule>`, `@ConfigurationProperties`) or Python.
+See [README.md](README.md#time-spent). C# / ASP.NET Core was chosen because it is the stack I know best, so I could focus on the design rather than the tooling and extend it confidently in a live session; the same design (interface per rule, engine, DI discovery, config overrides) maps directly onto Spring Boot (`@Component` rules injected as `List<EditRule>`, `@ConfigurationProperties`) or Python.
