@@ -46,6 +46,8 @@ dotnet run --project src/FafsaEdits.Api
 
 The service listens on **http://localhost:5080**. Stop it with `Ctrl+C`.
 
+In Visual Studio or VS Code (REST Client extension), open [`src/FafsaEdits.Api/FafsaEdits.Api.http`](src/FafsaEdits.Api/FafsaEdits.Api.http) and click **Send request** on any of the ready-made demo requests: both samples, edge cases, a batch, rules, health and metrics.
+
 ## Example API calls
 
 Two sample applications from the assignment are in [`samples/`](samples). The commands below use `curl.exe` (built into Windows 10+, and `curl` on macOS/Linux), run from the repository root while the service is running.
