@@ -19,7 +19,7 @@ Collect all. Every enabled rule runs on every application, so the applicant sees
 They are designed not to: each rule owns exactly one concern. For example, E002 checks an SSN's *format* while E007 checks that a married student *provides* spouse details; E003 checks parent income is *present* while E004 checks it is *not negative*. Each failure gets its own message, so related failures never contradict. Duplicate rule ids stop the service from starting. [Details](#rule-conflicts)
 
 **Performance: How do you efficiently apply many rules to many applications?**
-Rules are stateless, CPU-only and shared as singletons, so evaluating all seven takes microseconds and is thread-safe. A batch endpoint validates up to 1,000 applications per call, in parallel across CPU cores for batches of 32 or more, with one settings snapshot per batch. The service is stateless, so it scales out behind a load balancer; at very large volume the same engine would run in queue-fed workers. [Details](#performance-and-throughput)
+Rules are stateless, CPU-only and shared as singletons, so evaluating all seven takes microseconds and is thread-safe, and one instance handles thousands of applications per second. The service is stateless, so it scales out behind a load balancer; at very large volume the same engine would run in queue-fed workers. I kept the API to the single-application endpoint the assignment asks for; a batch endpoint would be a small addition on top of the same engine. [Details](#performance-and-throughput)
 
 **Extensibility: How easy is it to add new rules?**
 Add one class that implements `IEditRule`, plus its tests. Rules are discovered automatically at startup, so no other code changes; the new rule appears in results, `/api/v1/rules` and metrics. Changing a rule's severity or turning it off is a configuration change, with no redeploy. [Details](#extensibility)
@@ -99,8 +99,8 @@ Severity is set per rule in configuration, so policy can change without code: fo
 ## Performance and throughput
 
 - **Rules are pure functions**: no I/O, no shared mutable state. They are registered as singletons and shared safely across threads. Evaluating all seven rules takes microseconds, so a single instance handles many thousands of applications per second.
-- **No per-request allocation of rules or config**: the engine sorts rules once at startup and reads the current settings once per request (or once per batch).
-- **Batch endpoint** (`/validate-batch`, up to 1,000 per call, configurable) avoids HTTP overhead per application. Batches of 32 or more are processed in parallel across CPU cores; results keep input order. A batch uses one snapshot of settings and one evaluation date, so a config change mid-batch can't make results inconsistent.
+- **No per-request allocation of rules or config**: the engine sorts rules once at startup and reads the current settings once per request.
+- **Batch processing, left out on purpose**: the assignment asks for a single-application endpoint, so I kept the API minimal. If callers needed to send many applications at once, a batch endpoint would reuse the same engine: one request, one settings snapshot and evaluation date for the whole batch, and parallel evaluation across CPU cores, since rules are stateless.
 - **Horizontal scaling**: the service is stateless (the metrics counters are per instance and informational), so more instances behind a load balancer scale linearly.
 
 At much larger scale (millions of applications, nightly re-validation after a rule change) I would move from request/response to a queue-based worker (for example Kafka or SQS feeding a pool of workers running the same `EditRuleEngine`) and write results to a database, keyed by application id and rule-set version.
@@ -156,7 +156,7 @@ Startup discovers every `IEditRule` in the Core assembly, so no registration cod
 ## Testing
 
 - **Per-rule unit tests**, including boundaries (exactly 14 today vs one day short; leap-day birthdays; 9 vs 8 vs 10 digits; zero vs negative; equal vs one-over household counts; lower-case and padded input; missing sections).
-- **Engine tests** with stub rules: collect-all, status roll-up for each severity, ordering, disabled rules, severity overrides, live config reload, a throwing rule, duplicate ids, batch order.
+- **Engine tests** with stub rules: collect-all, status roll-up for each severity, ordering, disabled rules, severity overrides, live config reload, a throwing rule, duplicate ids.
 - **End-to-end tests** with the real rule set and the two sample applications, plus an empty application.
 - **API integration tests** (in-memory server) for the endpoints, 400 cases and the samples sent as raw JSON.
 

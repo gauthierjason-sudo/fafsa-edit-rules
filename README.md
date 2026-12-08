@@ -46,7 +46,7 @@ dotnet run --project src/FafsaEdits.Api
 
 The service listens on **http://localhost:5080**. Stop it with `Ctrl+C`.
 
-In Visual Studio or VS Code (REST Client extension), open [`src/FafsaEdits.Api/FafsaEdits.Api.http`](src/FafsaEdits.Api/FafsaEdits.Api.http) and click **Send request** on any of the ready-made demo requests: both samples, edge cases, a batch, rules, health and metrics.
+In Visual Studio or VS Code (REST Client extension), open [`src/FafsaEdits.Api/FafsaEdits.Api.http`](src/FafsaEdits.Api/FafsaEdits.Api.http) and click **Send request** on any of the ready-made demo requests: both samples, edge cases, rules, health and metrics.
 
 ## Example API calls
 
@@ -114,22 +114,6 @@ PowerShell alternative, which prints the results as a table:
 
 ```powershell
 (Invoke-RestMethod -Method Post -Uri http://localhost:5080/api/v1/applications/validate -ContentType "application/json" -InFile samples/invalid-application.json).results | Format-Table ruleId, outcome, message
-```
-
-### Validate a batch
-
-Send a JSON array (up to 1,000 applications; configurable). Results come back in the same order, each with its `index`.
-
-```powershell
-curl.exe -s -X POST http://localhost:5080/api/v1/applications/validate-batch -H "Content-Type: application/json" -d "@samples/batch.json"
-```
-
-```json
-{ "total": 2, "valid": 1, "validWithWarnings": 0, "invalid": 1,
-  "results": [
-    { "index": 0, "result": { "status": "Valid", "...": "..." } },
-    { "index": 1, "result": { "status": "Invalid", "...": "..." } }
-  ] }
 ```
 
 ### Other endpoints

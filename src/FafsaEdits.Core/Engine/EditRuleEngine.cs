@@ -43,21 +43,6 @@ public sealed class EditRuleEngine
         return Validate(application, CreateContext());
     }
 
-    /// <summary>
-    /// Validates many applications. All of them use the same rule settings and evaluation date,
-    /// even if configuration changes mid-batch. Order of results matches order of input.
-    /// </summary>
-    public IReadOnlyList<ValidationResult> ValidateBatch(IReadOnlyList<FafsaApplication> applications)
-    {
-        ArgumentNullException.ThrowIfNull(applications);
-        var context = CreateContext();
-
-        // Rules are CPU-only and stateless, so large batches can safely use every core.
-        return applications.Count < 32
-            ? applications.Select(a => Validate(a, context)).ToList()
-            : applications.AsParallel().AsOrdered().Select(a => Validate(a, context)).ToList();
-    }
-
     /// <summary>The severity a rule reports with, after configuration overrides.</summary>
     public Severity EffectiveSeverity(IEditRule rule) => EffectiveSeverity(rule, _options.CurrentValue);
 

@@ -165,18 +165,6 @@ public class EditRuleEngineTests
     }
 
     [Fact]
-    public void Batch_results_keep_input_order()
-    {
-        var engine = Engines.Create([new StubRule("A", RuleCheck.Pass())]);
-        var apps = Enumerable.Range(0, 100).Select(i => new FafsaApplication { StateOfResidence = i.ToString() }).ToList();
-
-        var results = engine.ValidateBatch(apps);
-
-        Assert.Equal(100, results.Count);
-        Assert.All(results, r => Assert.Equal(ApplicationStatus.Valid, r.Status));
-    }
-
-    [Fact]
     public void Evaluation_date_comes_from_the_clock()
     {
         var engine = Engines.Create([new StubRule("A", RuleCheck.Pass())]);

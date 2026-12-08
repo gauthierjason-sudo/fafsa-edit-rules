@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using FafsaEdits.Api;
 using FafsaEdits.Api.Metrics;
 using FafsaEdits.Core;
 
@@ -18,7 +17,6 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddEditRules(builder.Configuration);
 builder.Services.AddSingleton<ValidationMetrics>();
-builder.Services.Configure<ApiOptions>(builder.Configuration.GetSection(ApiOptions.SectionName));
 
 var app = builder.Build();
 

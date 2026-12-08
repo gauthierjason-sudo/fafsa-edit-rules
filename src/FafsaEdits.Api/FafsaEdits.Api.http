@@ -48,11 +48,5 @@ Content-Type: application/json
 
 { "studentInfo": { "dateOfBirth": "15/05/2003" } }
 
-### 8. Batch: both samples in one call, results in the same order
-POST {{host}}/api/v1/applications/validate-batch
-Content-Type: application/json
-
-< ../../samples/batch.json
-
-### 9. Usage counters (run after the requests above)
+### 8. Usage counters (run after the requests above)
 GET {{host}}/metrics

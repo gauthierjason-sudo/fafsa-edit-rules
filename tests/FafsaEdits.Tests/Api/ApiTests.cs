@@ -83,30 +83,6 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Batch_returns_results_in_input_order()
-    {
-        var json = $"[{Sample("valid-application.json")},{Sample("invalid-application.json")}]";
-
-        var response = await _client.PostAsync("/api/v1/applications/validate-batch", Json(json));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
-        Assert.Equal(2, body["total"]!.GetValue<int>());
-        Assert.Equal(1, body["valid"]!.GetValue<int>());
-        Assert.Equal(1, body["invalid"]!.GetValue<int>());
-        Assert.Equal("Valid", body["results"]![0]!["result"]!["status"]!.GetValue<string>());
-        Assert.Equal(1, body["results"]![1]!["index"]!.GetValue<int>());
-    }
-
-    [Fact]
-    public async Task Empty_batch_returns_400()
-    {
-        var response = await _client.PostAsync("/api/v1/applications/validate-batch", Json("[]"));
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
     public async Task Rules_endpoint_lists_all_rules_with_severity()
     {
         var body = await _client.GetFromJsonAsync<JsonNode>("/api/v1/rules");
