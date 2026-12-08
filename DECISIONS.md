@@ -2,18 +2,30 @@
 
 This file explains how the service is built, why, and what I assumed where the assignment left room for judgment.
 
-## Summary
+## The open questions, answered
 
-| Question | Decision |
-|----------|----------|
-| Rule representation | One small C# class per rule behind an `IEditRule` interface; settings (enabled, severity, minimum age) in configuration |
-| Priority / order | Rules are independent; order does not change results. They run in rule-id order so output is predictable |
-| Stop at first error or collect all? | Collect all. Every enabled rule runs on every application |
-| Conflicts | Avoided by design: each rule owns one concern, and no rule depends on another rule's result |
-| Severity | `Error` (blocks), `Warning` (review, doesn't block), `Info` (note only). All seven rules default to `Error` |
-| Status | `Invalid` if any error, else `ValidWithWarnings` if any warning, else `Valid` |
-| Performance | Stateless, CPU-only rules held as singletons; a batch endpoint; batches of 32+ use all cores |
-| Extensibility | Add one class (and its tests). It is discovered automatically. Severity and on/off are config, no deploy |
+Short answers to the questions the assignment asks; each links to the full reasoning below.
+
+**Rule Representation: How are rules defined? (code, config file, database, DSL?)**
+In code, with configuration for what changes. Each rule is one small C# class implementing `IEditRule` (id, name, default severity, how-to-fix text, and an `Evaluate` method). Whether a rule is enabled, its severity, the minimum age and the rule-set version live in `appsettings.json` and reload without a restart. [Details](#rule-representation)
+
+**Rule Priority: Do some rules run before others? Does order matter?**
+No, order does not matter. Rules only read the application; none changes it or depends on another rule's result, so any order gives the same outcome. They run in rule-id order (E001…E007) only so responses and logs are predictable. [Details](#rule-priority-and-order)
+
+**Error Handling: Stop at first error or collect all errors?**
+Collect all. Every enabled rule runs on every application, so the applicant sees everything to fix at once. Missing data is reported by the relevant rule rather than rejected; only unreadable input (bad JSON, a malformed date) returns HTTP 400. If a rule itself crashes, it is reported as a failed `Error` and the other rules still run. [Details](#error-handling-collect-all)
+
+**Rule Conflicts: What if rules contradict each other?**
+They are designed not to: each rule owns exactly one concern. For example, E002 checks an SSN's *format* while E007 checks that a married student *provides* spouse details; E003 checks parent income is *present* while E004 checks it is *not negative*. Each failure gets its own message, so related failures never contradict. Duplicate rule ids stop the service from starting. [Details](#rule-conflicts)
+
+**Performance: How do you efficiently apply many rules to many applications?**
+Rules are stateless, CPU-only and shared as singletons, so evaluating all seven takes microseconds and is thread-safe. A batch endpoint validates up to 1,000 applications per call, in parallel across CPU cores for batches of 32 or more, with one settings snapshot per batch. The service is stateless, so it scales out behind a load balancer; at very large volume the same engine would run in queue-fed workers. [Details](#performance-and-throughput)
+
+**Extensibility: How easy is it to add new rules?**
+Add one class that implements `IEditRule`, plus its tests. Rules are discovered automatically at startup, so no other code changes; the new rule appears in results, `/api/v1/rules` and metrics. Changing a rule's severity or turning it off is a configuration change, with no redeploy. [Details](#extensibility)
+
+**Severity Levels: How do you categorize different types of violations?**
+Three levels: `Error` (must be fixed; makes the application `Invalid`), `Warning` (needs review but does not block; `ValidWithWarnings`) and `Info` (a note; no effect on status). All seven rules default to `Error` because each describes missing or impossible data; severity can be changed per rule in configuration. [Details](#severity-levels)
 
 ## Rule representation
 
